@@ -1,14 +1,17 @@
 """One Line: The Funniest Excuse for Being Late to Work.
 
-Writes the excuse to entry.txt in $MAKEFUN_OUTPUT_DIR.
+A make.fun micro entry. Running this program writes the excuse to
+``entry.txt`` inside ``$MAKEFUN_OUTPUT_DIR`` (or ``./output`` when the
+variable is not set), exactly as the judge should read it.
 """
 
 import os
 from pathlib import Path
 
-# One concrete absurd scene: a duck commandeers the morning bus,
-# escalates the fare to bread, and the standoff dies on the very last
-# word — a receipt. Short premise title: "Duck Demanded Bread Fare".
+# The joke in one line: an everyday antagonist (the morning bus) gets
+# hijacked by a duck, the fare escalates to bread, and the standoff
+# collapses on the very final word — a receipt.
+# Short premise title for the submission: "Duck Demanded Bread Fare".
 EXCUSE = (
     "Sorry I'm late — a duck took the driver's seat on my bus and "
     "demanded the fare in bread, and negotiations collapsed when I "
@@ -25,12 +28,14 @@ def output_directory() -> Path:
 
 
 def main() -> None:
-    # The brief caps the excuse at 160 characters; the gate allows 1-500.
+    # The brief caps the excuse at 160 characters and the sealed gate
+    # accepts 1-500 UTF-8 characters, so check the tighter bound first.
     assert 1 <= len(EXCUSE) <= 160, "excuse is outside the brief"
     destination = output_directory()
     destination.mkdir(parents=True, exist_ok=True)
     entry_path = destination / "entry.txt"
-    # No trailing newline: write the line exactly as it should be judged.
+    # No trailing newline: the gate counts characters, so the file holds
+    # the line exactly as it should be judged and nothing else.
     entry_path.write_text(EXCUSE, encoding="utf-8")
     print(f"wrote {len(EXCUSE)} characters to {entry_path}")
 
