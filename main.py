@@ -1,43 +1,39 @@
-"""One Line: The Funniest Excuse for Being Late to Work.
+"""One-line excuse entry: a duck hijacks the morning bus over bread fare.
 
-A make.fun micro entry. Running this program writes the excuse to
-``entry.txt`` inside ``$MAKEFUN_OUTPUT_DIR`` (or ``./output`` when the
-variable is not set), exactly as the judge should read it.
+Writes the excuse, with no trailing newline, to entry.txt inside the
+directory named by MAKEFUN_OUTPUT_DIR (falling back to ./output).
 """
 
 import os
 from pathlib import Path
 
-# The joke in one line: an everyday antagonist (the morning bus) gets
-# hijacked by a duck, the fare escalates to bread, and the standoff
-# collapses on the very final word — a receipt.
-# Short premise title for the submission: "Duck Demanded Bread Fare".
+# The whole entry: one absurd scene, an everyday antagonist (the duck
+# driver), a specific escalation (fare demanded in bread), and the twist
+# landing on the final word.
 EXCUSE = (
-    "Sorry I'm late — a duck took the driver's seat on my bus and "
+    "Sorry I'm late \u2014 a duck took the driver's seat on my bus and "
     "demanded the fare in bread, and negotiations collapsed when I "
     "offered a receipt."
 )
 
 
-def output_directory() -> Path:
-    """Return the harness output directory, falling back to ./output."""
+def output_directory():
+    """Return where entry.txt belongs, creating it if needed."""
     configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    if configured:
-        return Path(configured)
-    return Path.cwd() / "output"
+    target = Path(configured) if configured else Path("output")
+    target.mkdir(parents=True, exist_ok=True)
+    return target
 
 
-def main() -> None:
-    # The brief caps the excuse at 160 characters and the sealed gate
-    # accepts 1-500 UTF-8 characters, so check the tighter bound first.
-    assert 1 <= len(EXCUSE) <= 160, "excuse is outside the brief"
-    destination = output_directory()
-    destination.mkdir(parents=True, exist_ok=True)
-    entry_path = destination / "entry.txt"
-    # No trailing newline: the gate counts characters, so the file holds
-    # the line exactly as it should be judged and nothing else.
-    entry_path.write_text(EXCUSE, encoding="utf-8")
-    print(f"wrote {len(EXCUSE)} characters to {entry_path}")
+def main():
+    # Brief caps the excuse at 160 characters; fail loudly rather than
+    # shipping an over-length entry if the line is ever edited.
+    if not 1 <= len(EXCUSE) <= 160:
+        raise ValueError(f"excuse is {len(EXCUSE)} chars, brief allows 160")
+    destination = output_directory() / "entry.txt"
+    # write_bytes keeps the file exactly the excuse text: UTF-8, and no
+    # trailing newline sneaking in from a text-mode write.
+    destination.write_bytes(EXCUSE.encode("utf-8"))
 
 
 if __name__ == "__main__":
